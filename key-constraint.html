@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Foreign Key Constraint Error</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .container {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #2c3e50;
+            color: white;
+            padding: 20px 0;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+        }
+        
+        .sidebar-menu li {
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu a {
+            color: #ecf0f1;
+            text-decoration: none;
+            display: block;
+            padding: 15px 20px;
+            transition: background 0.3s;
+        }
+        
+        .sidebar-menu a:hover {
+            background: #34495e;
+        }
+        
+        .sidebar-menu a.active {
+            background: #3498db;
+        }
+        
+        .sidebar-menu i {
+            width: 25px;
+            text-align: center;
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+        }
+        
+        h2 {
+            color: #3498db;
+            margin: 25px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        h3 {
+            color: #2c3e50;
+            margin: 20px 0 15px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+        }
+        
+        .error-section {
+            background: #ffecec;
+            border-left: 5px solid #e74c3c;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .solution-section {
+            background: #e8f4fc;
+            border-left: 5px solid #3498db;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .sql-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .sql-table th, .sql-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .sql-table th {
+            background: #f2f2f2;
+        }
+        
+        .sql-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        .sql-table tr:hover {
+            background: #f1f1f1;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .btn-secondary {
+            background: #7f8c8d;
+        }
+        
+        .btn-secondary:hover {
+            background: #636e70;
+        }
+        
+        .steps {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .steps li {
+            margin-bottom: 10px;
+        }
+        
+        .icon {
+            margin-right: 10px;
+            color: #3498db;
+        }
+        
+        .warning {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">SCHOOL MANAGEMENT SYSTEM</div>
+        <div class="user-info">
+            <img src="https://ui-avatars.com/api/?name=Admin+User&background=random" alt="User">
+            <span>Admin User</span>
+            <button class="logout-btn">Logout</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="#"><i class="fas fa-users"></i> User Management</a></li>
+                <li class="active"><a href="#"><i class="fas fa-book"></i> Classes & Subjects</a></li>
+                <li><a href="#"><i class="fas fa-chalkboard-teacher"></i> Staff Management</a></li>
+                <li><a href="#"><i class="fas fa-user-graduate"></i> Student Records</a></li>
+                <li><a href="#"><i class="fas fa-clipboard-list"></i> Report Cards</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <h1>Debugging Foreign Key Constraint Error</h1>
+            
+            <div class="card">
+                <h2><i class="fas fa-bug icon"></i>Error Description</h2>
+                <div class="error-section">
+                    <p><strong>Error Message:</strong> SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key constraint fails</p>
+                    <p><strong>Constraint:</strong> `fk_class_teacher` FOREIGN KEY (`teacher_id`) REFERENCES `staff` (`id`)</p>
+                    <p><strong>Table:</strong> `school_management`.`classes`</p>
+                </div>
+                
+                <h3>What does this error mean?</h3>
+                <p>This error occurs when you're trying to assign a teacher to a class using a value that doesn't exist in the `staff` table's `id` column.</p>
+                
+                <h3>Common Causes:</h3>
+                <ul class="steps">
+                    <li>Using a user ID instead of a staff ID when assigning a teacher</li>
+                    <li>The staff member doesn't exist in the `staff` table</li>
+                    <li>Data type mismatch between the teacher_id and staff.id columns</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-wrench icon"></i>Solution</h2>
+                <div class="solution-section">
+                    <p>The issue is in your SQL query where you're trying to assign a teacher to a class. You need to ensure you're using the correct staff ID value.</p>
+                    
+                    <h3>Step-by-Step Fix:</h3>
+                    <ol class="steps">
+                        <li>Check your form is using the correct staff ID (not user ID)</li>
+                        <li>Verify the teacher exists in the staff table</li>
+                        <li>Update your SQL query to use the correct ID value</li>
+                    </ol>
+                    
+                    <h3>Code Fix:</h3>
+                    <p>Change your SQL query from:</p>
+                    <div class="code-block">
+                        SELECT u.id, u.first_name, u.last_name, s.staff_id, s.department <br>
+                        FROM users u <br>
+                        JOIN staff s ON u.id = s.user_id
+                    </div>
+                    
+                    <p>To:</p>
+                    <div class="code-block">
+                        SELECT s.id as staff_id, u.first_name, u.last_name, s.staff_id as staff_code, s.department <br>
+                        FROM users u <br>
+                        JOIN staff s ON u.id = s.user_id
+                    </div>
+                    
+                    <h3>Form Fix:</h3>
+                    <p>Update your option value from user ID to staff ID:</p>
+                    <div class="code-block">
+                        &lt;option value="&lt;?php echo $teacher['staff_id']; ?>"&gt;<br>
+                        &nbsp;&nbsp;&lt;?php echo htmlspecialchars($teacher['first_name'] . ' ' . $teacher['last_name'] . ' (' . $teacher['staff_code'] . ')'); ?&gt;<br>
+                        &lt;/option&gt;
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-database icon"></i>Database Structure</h2>
+                <p>Understanding your database structure is key to fixing this issue:</p>
+                
+                <h3>Tables Relationship:</h3>
+                <ul class="steps">
+                    <li><strong>users</strong> table: Contains login credentials and personal info</li>
+                    <li><strong>staff</strong> table: Contains staff-specific information, linked to users via user_id</li>
+                    <li><strong>classes</strong> table: Has a foreign key (teacher_id) that references staff.id</li>
+                </ul>
+                
+                <h3>Sample Data:</h3>
+                <table class="sql-table">
+                    <tr>
+                        <th>users</th>
+                        <th>staff</th>
+                        <th>classes</th>
+                    </tr>
+                    <tr>
+                        <td>id: 101<br>name: John Doe</td>
+                        <td>id: 25<br>user_id: 101<br>staff_id: STF1001</td>
+                        <td>id: 5<br>name: Grade 10-A<br>teacher_id: 25</td>
+                    </tr>
+                    <tr>
+                        <td>id: 102<br>name: Jane Smith</td>
+                        <td>id: 26<br>user_id: 102<br>staff_id: STF1002</td>
+                        <td>id: 6<br>name: Grade 9-B<br>teacher_id: 26</td>
+                    </tr>
+                </table>
+                
+                <p class="warning">Note: The classes table expects staff.id (25, 26), not users.id (101, 102)</p>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-check-circle icon"></i>Verification</h2>
+                <p>After applying the fix, verify that:</p>
+                <ul class="steps">
+                    <li>The form submits the staff.id value (not users.id)</li>
+                    <li>The staff member exists in the staff table</li>
+                    <li>The SQL update uses the correct staff ID</li>
+                </ul>
+                
+                <p class="success">Once these changes are made, the foreign key constraint error should be resolved.</p>
+                
+                <div style="margin-top: 30px; text-align: center;">
+                    <a href="admin-class-edit.php" class="btn">Return to Classes Management</a>
+                    <a href="config/database.php" class="btn btn-secondary">Test Database Connection</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simple logout button functionality
+            document.querySelector('.logout-btn').addEventListener('click', function() {
+                if(confirm('Are you sure you want to logout?')) {
+                    alert('Logging out...');
+                    // In a real application, this would redirect to logout.php
+                }
+            });
+        });
+    </script>
+</body>
+</html>
